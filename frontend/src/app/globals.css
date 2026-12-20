@@ -2,7 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root {
+  color-scheme: dark;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: 'Noto Sans Thai', 'Tahoma', system-ui, sans-serif;
+}
 
 html, body { background: #060508; color: #e9e4f2; }
 body {

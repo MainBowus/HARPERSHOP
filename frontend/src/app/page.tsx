@@ -1,6 +1,23 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { api } from '@/lib/api';
+
+interface ServerStatus {
+  online: number | null;
+  max_players: number | null;
+  plugin_version: string | null;
+  at: string | null;
+}
 
 export default function Home() {
+  const [status, setStatus] = useState<ServerStatus | null>(null);
+
+  useEffect(() => {
+    api<ServerStatus>('/server/status').then(setStatus).catch(() => setStatus(null));
+  }, []);
+
   return (
     <>
       <section className="grid items-center gap-10 py-10 md:grid-cols-2 md:py-16">
@@ -41,6 +58,18 @@ export default function Home() {
             <p className="mt-2 text-sm text-mute">{d}</p>
           </div>
         ))}
+      </section>
+
+      <section className="panel mt-8 flex flex-wrap items-center justify-between gap-4 p-5">
+        <div>
+          <p className="text-sm text-mute">สถานะเซิร์ฟเวอร์</p>
+          <p className="mt-1 font-display text-xl text-gold-soft">
+            {status?.online === null || status?.online === undefined
+              ? 'รอข้อมูลจาก Plugin'
+              : `${status.online} / ${status.max_players ?? '-'} ออนไลน์`}
+          </p>
+        </div>
+        {status?.plugin_version && <p className="text-sm text-mute">Plugin {status.plugin_version}</p>}
       </section>
     </>
   );

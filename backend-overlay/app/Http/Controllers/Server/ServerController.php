@@ -13,6 +13,16 @@ use Illuminate\Support\Facades\Cache;
 /** Endpoint สำหรับ HarperFunConnect เท่านั้น (ป้องกันด้วย VerifyServerSignature) */
 class ServerController extends Controller
 {
+    public function publicStatus()
+    {
+        return response()->json(Cache::get('hf:server:status', [
+            'online' => null,
+            'max_players' => null,
+            'plugin_version' => null,
+            'at' => null,
+        ]));
+    }
+
     public function heartbeat(Request $request)
     {
         $data = $request->validate([

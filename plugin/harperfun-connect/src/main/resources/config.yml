@@ -1,0 +1,5 @@
+api_base: "https://api.harperfun.com"
+key_id: "replace-me"
+secret: "replace-me"
+heartbeat_seconds: 30
+delivery_poll_seconds: 5

@@ -21,6 +21,10 @@ class PaymentController extends Controller
     public function show(Request $request, int $id)
     {
         $payment = Payment::where('user_id', $request->user()->id)->findOrFail($id);
+        if ($payment->status === 'pending' && $payment->gateway_reference) {
+            app(PaymentService::class)->settle($payment->gateway_reference);
+            $payment->refresh();
+        }
 
         return response()->json($this->view($payment));
     }

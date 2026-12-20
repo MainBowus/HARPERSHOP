@@ -11,6 +11,7 @@ export default function Nav() {
 
   const links = [
     { href: '/shop', label: 'ร้านค้า' },
+    { href: '/news', label: 'ข่าวสาร' },
     ...(user ? [{ href: '/dashboard', label: 'บัญชีของฉัน' }] : []),
     ...(user?.role === 'admin' ? [{ href: '/admin', label: 'จัดการระบบ' }] : []),
   ];

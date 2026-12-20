@@ -15,6 +15,7 @@ Route::post('/auth/register', [AuthController::class, 'register'])->middleware('
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:auth');
 Route::get('/shop/products', [ProductController::class, 'index']);
 Route::get('/shop/products/{id}', [ProductController::class, 'show'])->whereNumber('id');
+Route::get('/server/status', [ServerController::class, 'publicStatus']);
 
 // Webhook จาก Gateway: ยืนยันด้วยลายเซ็น + ถามสถานะซ้ำกับ Gateway
 Route::post('/payments/webhook', [PaymentController::class, 'webhook'])->middleware('throttle:120,1');

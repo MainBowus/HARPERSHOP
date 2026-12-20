@@ -19,6 +19,11 @@ Frontend: `NEXT_PUBLIC_API_URL=https://api.harperfun.com`
 server {
   listen 443 ssl http2;
   server_name api.harperfun.com;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header Content-Security-Policy "default-src 'self'; connect-src 'self' https://api.harperfun.com; img-src 'self' data: https:; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'" always;
   root /var/www/harperfun/backend/public;
   index index.php;
   # ssl_certificate ... (certbot --nginx)
