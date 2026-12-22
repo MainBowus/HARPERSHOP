@@ -6,7 +6,7 @@ import { Section } from "@/components/Section";
 import { faq, steps } from "@/lib/content";
 import { site, systems, roadmap } from "@/lib/site";
 
-const nav = [["about", "เกี่ยวกับ"], ["systems", "ระบบ"], ["join", "วิธีเข้าเล่น"], ["roadmap", "Roadmap"], ["faq", "คำถาม"], ["/news", "ข่าว"]];
+const nav = [["about", "เกี่ยวกับ"], ["systems", "ระบบ"], ["join", "วิธีเข้าเล่น"], ["roadmap", "Roadmap"], ["faq", "คำถาม"], ["/news", "ข่าว"], ["/shop", "ร้านค้า"]];
 const gold = "rounded-full bg-gold px-5 py-2 font-bold text-black";
 
 export default function Home() {

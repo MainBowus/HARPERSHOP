@@ -17,6 +17,7 @@ model User {
   role         Role     @default(PLAYER)
   createdAt    DateTime @default(now())
   minecraftName String?
+  orders        Order[]
 }
 
 model Post {
@@ -24,4 +25,31 @@ model Post {
   title     String
   body      String
   createdAt DateTime @default(now())
+}
+
+model Product {
+  id          String  @id @default(cuid())
+  name        String
+  description String
+  price       Int
+  active      Boolean @default(true)
+}
+
+model Order {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id])
+  total     Int
+  status    String      @default("PENDING")
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id])
+  name    String
+  price   Int
+  qty     Int
 }

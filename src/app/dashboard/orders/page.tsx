@@ -1,0 +1,22 @@
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { getUser } from "@/lib/session";
+
+export default async function Orders() {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  const orders = await db.order.findMany({ where: { userId: user.id }, include: { items: true }, orderBy: { createdAt: "desc" } });
+  return (
+    <>
+      <h1 className="text-3xl font-bold">คำสั่งซื้อของฉัน</h1>
+      {orders.length === 0 && <p className="text-muted">ยังไม่มีคำสั่งซื้อ</p>}
+      {orders.map((o) => (
+        <article key={o.id} className="card">
+          <p className="text-sm text-muted">{o.id}</p>
+          <ul>{o.items.map((i) => <li key={i.id}>{i.name} × {i.qty}</li>)}</ul>
+          <p className="mt-2 font-bold text-gold">{o.total} บาท · {o.status === "PENDING" ? "รอชำระเงิน" : o.status}</p>
+        </article>
+      ))}
+    </>
+  );
+}
