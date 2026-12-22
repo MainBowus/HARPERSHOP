@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { currentRate } from "./promo";
 import { db } from "./db";
 import { getUser } from "./session";
 
@@ -17,7 +18,7 @@ export async function requestTopup(_: string, f: FormData): Promise<string> {
   const mime = data[0] === 0xff && data[1] === 0xd8 ? "image/jpeg" : data[0] === 0x89 && data[1] === 0x50 ? "image/png" : null;
   if (!mime) return "รองรับเฉพาะ JPG หรือ PNG";
   if ((await db.topup.count({ where: { userId: user.id, status: "REVIEW" } })) >= 3) return "มีรายการรอตรวจครบ 3 รายการแล้ว";
-  await db.topup.create({ data: { userId: user.id, amount, mime, data } });
+  await db.topup.create({ data: { userId: user.id, amount, mime, data, method: f.get("method") === "TRUEWALLET" ? "TRUEWALLET" : "BANK", rate: await currentRate() } });
   revalidatePath("/dashboard/wallet");
   return "ส่งคำขอเติมเงินแล้ว รอตรวจสอบ";
 }
@@ -31,14 +32,15 @@ export async function reviewTopup(f: FormData) {
     // เปลี่ยนสถานะได้ครั้งเดียว กดซ้ำจะไม่ได้เงินเพิ่ม
     const r = await tx.topup.updateMany({ where: { id, status: "REVIEW" }, data: { status } });
     if (!r.count) return;
-    const t = await tx.topup.findUniqueOrThrow({ where: { id }, select: { userId: true, amount: true } });
+    const t = await tx.topup.findUniqueOrThrow({ where: { id }, select: { userId: true, amount: true, rate: true } });
+    const credit = Math.floor((t.amount * t.rate) / 100);
     if (approve) {
-      await tx.user.update({ where: { id: t.userId }, data: { balance: { increment: t.amount } } });
-      await tx.walletEntry.create({ data: { userId: t.userId, amount: t.amount, note: "เติมเงิน" } });
+      await tx.user.update({ where: { id: t.userId }, data: { balance: { increment: credit } } });
+      await tx.walletEntry.create({ data: { userId: t.userId, amount: credit, note: `เติมเงิน ${t.amount} บาท (x${t.rate / 100})` } });
     }
     await tx.auditLog.create({ data: { adminId: admin.id, action: `TOPUP_${status}`, target: id } });
   });
-  revalidatePath("/dashboard/topups");
+  revalidatePath("/admin", "layout");
 }
 
 export async function payWithWallet(_: string, f: FormData): Promise<string> {

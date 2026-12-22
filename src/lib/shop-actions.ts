@@ -19,7 +19,7 @@ export async function addProduct(_: Result, f: FormData): Promise<Result> {
     return { error: "กรอกชื่อ และราคาเป็นจำนวนเต็ม 1-100000 บาท" };
   await db.product.create({ data: { name, description, price, command } });
   revalidatePath("/shop");
-  revalidatePath("/dashboard/products");
+  revalidatePath("/admin/products");
   return { ok: "เพิ่มสินค้าแล้ว" };
 }
 
@@ -29,7 +29,7 @@ export async function toggleProduct(f: FormData) {
   const p = await db.product.findUniqueOrThrow({ where: { id } });
   await db.product.update({ where: { id }, data: { active: !p.active } });
   revalidatePath("/shop");
-  revalidatePath("/dashboard/products");
+  revalidatePath("/admin/products");
 }
 
 // รับแค่รหัสสินค้าและจำนวน ราคาอ่านจากฐานข้อมูลเสมอ

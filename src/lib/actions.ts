@@ -56,5 +56,5 @@ export async function deletePost(f: FormData) {
   await requireAdmin();
   await db.post.deleteMany({ where: { id: text(f, "id") } });
   revalidatePath("/news");
-  revalidatePath("/dashboard/admin");
+  revalidatePath("/admin/news");
 }

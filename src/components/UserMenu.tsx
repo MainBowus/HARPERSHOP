@@ -23,7 +23,7 @@ export function UserMenu() {
       </div>
     );
   const links = [["/dashboard", "แดชบอร์ด"], ["/dashboard/profile", "โปรไฟล์"], ["/dashboard/orders", "คำสั่งซื้อ"], ["/dashboard/wallet", "กระเป๋าเงิน / เติมเงิน"], ["/shop", "ร้านค้า"], ["/news", "ข่าวสาร"]];
-  if (me.role === "ADMIN") links.push(["/dashboard/slips", "ตรวจสลิป"], ["/dashboard/topups", "ตรวจเติมเงิน"]);
+  if (me.role === "ADMIN") links.push(["/admin", "หลังบ้าน Admin"]);
   return (
     <details className="relative text-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-white/15 py-1 pr-4 pl-1">

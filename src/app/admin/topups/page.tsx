@@ -6,7 +6,7 @@ import { reviewTopup } from "@/lib/wallet-actions";
 
 export default async function Topups() {
   if ((await getUser())?.role !== "ADMIN") redirect("/dashboard");
-  const list = await db.topup.findMany({ where: { status: "REVIEW" }, select: { id: true, amount: true, createdAt: true, user: { select: { username: true, email: true } } }, orderBy: { createdAt: "asc" } });
+  const list = await db.topup.findMany({ where: { status: "REVIEW" }, select: { id: true, amount: true, method: true, rate: true, createdAt: true, user: { select: { username: true, email: true } } }, orderBy: { createdAt: "asc" } });
   return (
     <>
       <h1 className="text-3xl font-bold">ตรวจรายการเติมเงิน</h1>
@@ -15,6 +15,7 @@ export default async function Topups() {
         <form key={t.id} action={reviewTopup} className="card space-y-3">
           <p>{t.user.username} ({t.user.email})</p>
           <p className="text-2xl font-bold text-gold">ขอเติม {t.amount} บาท</p>
+          <p>{t.method === "BANK" ? "ธนาคาร" : "TrueMoney Wallet"} · ได้เครดิต {Math.floor((t.amount * t.rate) / 100)} (x{t.rate / 100})</p>
           <p className="text-sm text-muted">{t.createdAt.toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}</p>
           <img src={`/api/topup/${t.id}`} alt="สลิปโอนเงิน" className="max-h-96 rounded-lg" />
           <input type="hidden" name="id" value={t.id} />

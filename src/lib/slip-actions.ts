@@ -31,5 +31,5 @@ export async function reviewSlip(f: FormData) {
     const r = await tx.order.updateMany({ where: { id, status: "REVIEW" }, data: { status } });
     if (r.count) await tx.auditLog.create({ data: { adminId: admin.id, action: status, target: id } });
   });
-  revalidatePath("/dashboard/slips");
+  revalidatePath("/admin/slips");
 }

@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { TopupForm } from "@/components/WalletForms";
 import { db } from "@/lib/db";
 import { payment } from "@/lib/payment";
+import { currentRate } from "@/lib/promo";
+import { trueWallet } from "@/lib/topup-config";
 import { getUser } from "@/lib/session";
 
 export default async function Wallet() {
@@ -16,7 +18,8 @@ export default async function Wallet() {
     <>
       <div className="card"><p className="text-muted">ยอดเงินคงเหลือ</p><p className="text-4xl font-bold text-gold">{me.balance.toLocaleString()} บาท</p></div>
       <p className="text-sm text-muted">{payment}</p>
-      <TopupForm />
+      <p className="text-sm text-muted">{trueWallet}</p>
+      <TopupForm rate={await currentRate()} />
       {topups.map((t) => <p key={t.id} className="card">เติม {t.amount} บาท · {t.status === "REVIEW" ? "รอตรวจสอบ" : "ไม่ผ่าน"}</p>)}
       <div className="card">
         <h2 className="mb-3 text-xl font-bold">ประวัติ</h2>
