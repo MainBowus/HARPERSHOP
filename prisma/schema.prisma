@@ -50,6 +50,11 @@ model Order {
   createdAt DateTime    @default(now())
   items     OrderItem[]
   slip      Slip?
+  attempts    Int            @default(0)
+  claimedAt   DateTime?
+  deliveredBy String?
+  deliveredAt DateTime?
+  steps       DeliveryStep[]
 }
 
 model OrderItem {
@@ -102,4 +107,16 @@ model Promo {
   id     Int      @id @default(1)
   rate   Int
   endsAt DateTime
+}
+
+model DeliveryStep {
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  seq       Int
+  command   String
+  status    String   @default("PENDING")
+  response  String   @default("")
+  updatedAt DateTime @updatedAt
+
+  @@id([orderId, seq])
 }

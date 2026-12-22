@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Result } from "./actions";
+import { isAllowed } from "./commands";
 import { db } from "./db";
 import { getUser } from "./session";
 
@@ -14,7 +15,7 @@ export async function addProduct(_: Result, f: FormData): Promise<Result> {
   const name = String(f.get("name") ?? "").trim(), description = String(f.get("description") ?? "").trim();
   const price = Number(f.get("price"));
   const command = String(f.get("command") ?? "").trim().replace(/^\//, "");
-  if (!command.includes("{player}") || command.length > 200) return { error: "คำสั่งต้องมี {player} และยาวไม่เกิน 200 ตัว" };
+  if (!isAllowed(command) || command.length > 200) return { error: "ใช้ได้เฉพาะ give, eco give, lp parent add หรือ lp permission set ที่มี {player}" };
   if (!name || name.length > 80 || description.length > 500 || !Number.isInteger(price) || price < 1 || price > 100000)
     return { error: "กรอกชื่อ และราคาเป็นจำนวนเต็ม 1-100000 บาท" };
   await db.product.create({ data: { name, description, price, command } });

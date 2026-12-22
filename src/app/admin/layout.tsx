@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/session";
 
-const nav = [["/admin", "สรุปภาพรวม"], ["/admin/topups", "ตรวจเติมเงิน"], ["/admin/slips", "ตรวจสลิปสินค้า"], ["/admin/promo", "โปรโมชั่น"], ["/admin/products", "สินค้า"], ["/admin/news", "ข่าว"], ["/dashboard", "ไปหน้าผู้เล่น"]];
+const nav = [["/admin", "สรุปภาพรวม"], ["/admin/topups", "ตรวจเติมเงิน"], ["/admin/slips", "ตรวจสลิปสินค้า"], ["/admin/promo", "โปรโมชั่น"], ["/admin/delivery", "ส่งสินค้า"], ["/admin/products", "สินค้า"], ["/admin/news", "ข่าว"], ["/dashboard", "ไปหน้าผู้เล่น"]];
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   if ((await getUser())?.role !== "ADMIN") redirect("/dashboard");

@@ -1,6 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { deliver } from "./delivery";
 import { currentRate } from "./promo";
 import { db } from "./db";
 import { getUser } from "./session";
@@ -64,6 +66,7 @@ export async function payWithWallet(_: string, f: FormData): Promise<string> {
     if (m === "ORDER") return "คำสั่งซื้อนี้จ่ายไม่ได้";
     throw e;
   }
+  after(() => deliver(id));
   revalidatePath("/dashboard", "layout");
   return "ชำระเงินแล้ว";
 }

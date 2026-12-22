@@ -17,7 +17,7 @@ export default async function Orders() {
         <article key={o.id} className="card">
           <p className="text-sm text-muted">{o.id}</p>
           <ul>{o.items.map((i) => <li key={i.id}>{i.name} × {i.qty}</li>)}</ul>
-          <p className="mt-2 font-bold text-gold">{o.total} บาท · {({ PENDING: "รอชำระเงิน", REVIEW: "รอตรวจสลิป", PAID: "ชำระแล้ว รอส่งของ", REJECTED: "สลิปไม่ผ่าน ส่งใหม่ได้", DELIVERED: "ส่งของแล้ว" } as Record<string, string>)[o.status]}</p>
+          <p className="mt-2 font-bold text-gold">{o.total} บาท · {({ PENDING: "รอชำระเงิน", REVIEW: "รอตรวจสลิป", PAID: "ชำระแล้ว รอส่งของ", REJECTED: "สลิปไม่ผ่าน ส่งใหม่ได้", DELIVERED: "ส่งของแล้ว", DELIVERING: "กำลังส่งของ", FAILED: "ส่งไม่สำเร็จ รอลองใหม่", UNKNOWN: "รอแอดมินตรวจสอบ" } as Record<string, string>)[o.status]}</p>
           {(o.status === "PENDING" || o.status === "REJECTED") && <><p className="mt-2 text-sm text-muted">{payment}</p><PayButton id={o.id} /><SlipForm id={o.id} /></>}
         </article>
       ))}

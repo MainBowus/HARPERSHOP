@@ -1,6 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { deliver } from "./delivery";
 import { db } from "./db";
 import { getUser } from "./session";
 
@@ -31,5 +33,6 @@ export async function reviewSlip(f: FormData) {
     const r = await tx.order.updateMany({ where: { id, status: "REVIEW" }, data: { status } });
     if (r.count) await tx.auditLog.create({ data: { adminId: admin.id, action: status, target: id } });
   });
+  if (status === "PAID") after(() => deliver(id));
   revalidatePath("/admin/slips");
 }
