@@ -3,7 +3,7 @@ export const site = {
   name: "Harperfun",
   ip: "play.example.com", // TODO: ใส่ IP จริง
   version: "ยังไม่ระบุ",   // TODO: เช่น Java 1.21.x
-  discord: "https://discord.gg/xy3r5yCacS",
+  discord: "https://discord.gg/2478tbaFxA",
 };
 export const systems = [
   ["โลก MMO", "แผนที่ขนาด 2000×2000 บล็อก ให้สำรวจได้อย่างอิสระ"],
