@@ -6,7 +6,7 @@ import { Section } from "@/components/Section";
 import { faq, steps } from "@/lib/content";
 import { site, systems, roadmap } from "@/lib/site";
 
-const nav = [["about", "เกี่ยวกับ"], ["systems", "ระบบ"], ["join", "วิธีเข้าเล่น"], ["roadmap", "Roadmap"], ["faq", "คำถาม"]];
+const nav = [["about", "เกี่ยวกับ"], ["systems", "ระบบ"], ["join", "วิธีเข้าเล่น"], ["roadmap", "Roadmap"], ["faq", "คำถาม"], ["/news", "ข่าว"]];
 const gold = "rounded-full bg-gold px-5 py-2 font-bold text-black";
 
 export default function Home() {
@@ -15,7 +15,7 @@ export default function Home() {
       <header className="fixed inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/5 bg-bg/80 px-6 py-4 backdrop-blur">
         <a href="#" className="font-mono text-lg font-bold">{site.name}<span className="text-gold">_</span></a>
         <nav className="hidden gap-6 text-sm md:flex">
-          {nav.map(([id, label]) => <a key={id} href={`#${id}`} className="hover:text-gold">{label}</a>)}
+          {nav.map(([id, label]) => <a key={id} href={id.startsWith("/") ? id : `#${id}`} className="hover:text-gold">{label}</a>)}
         </nav>
         <div className="flex items-center gap-3 text-sm">
           <Link href="/login" className="hover:text-gold">เข้าสู่ระบบ</Link>

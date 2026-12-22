@@ -2,16 +2,13 @@ generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
-
 datasource db {
   provider = "postgresql"
 }
-
 enum Role {
   PLAYER
   ADMIN
 }
-
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -19,4 +16,12 @@ model User {
   passwordHash String
   role         Role     @default(PLAYER)
   createdAt    DateTime @default(now())
+  minecraftName String?
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  createdAt DateTime @default(now())
 }
