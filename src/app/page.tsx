@@ -1,41 +1,70 @@
+/* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
 import { CopyIp } from "@/components/CopyIp";
+import { Net, Typed } from "@/components/HeroFx";
 import { Section } from "@/components/Section";
+import { faq, steps } from "@/lib/content";
 import { site, systems, roadmap } from "@/lib/site";
 
-const nav = [["about", "เกี่ยวกับ"], ["systems", "ระบบ"], ["roadmap", "Roadmap"], ["contact", "ติดต่อ"]];
+const nav = [["about", "เกี่ยวกับ"], ["systems", "ระบบ"], ["join", "วิธีเข้าเล่น"], ["roadmap", "Roadmap"], ["faq", "คำถาม"]];
+const gold = "rounded-full bg-gold px-5 py-2 font-bold text-black";
 
 export default function Home() {
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-10 flex flex-wrap justify-between gap-2 bg-bg/80 px-6 py-5 backdrop-blur">
-        <a href="#" className="font-mono font-bold">{site.name}<span className="text-gold">_</span></a>
-        <nav className="flex gap-4 text-sm">
+      <header className="fixed inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/5 bg-bg/80 px-6 py-4 backdrop-blur">
+        <a href="#" className="font-mono text-lg font-bold">{site.name}<span className="text-gold">_</span></a>
+        <nav className="hidden gap-6 text-sm md:flex">
           {nav.map(([id, label]) => <a key={id} href={`#${id}`} className="hover:text-gold">{label}</a>)}
         </nav>
+        <div className="flex items-center gap-3 text-sm">
+          <Link href="/login" className="hover:text-gold">เข้าสู่ระบบ</Link>
+          <Link href="/register" className={gold}>สมัครสมาชิก</Link>
+        </div>
       </header>
       <main>
-        <section className="flex min-h-svh flex-col items-center justify-center gap-6 px-4 text-center bg-[radial-gradient(ellipse_at_50%_35%,rgb(139_92_246/.25),transparent_60%)]">
-          <h1 className="text-5xl font-bold sm:text-7xl">{site.name}</h1>
-          <p className="text-muted">Minecraft MMO Open World พร้อมโหมด Survival</p>
-          <CopyIp ip={site.ip} />
-          <p className="text-sm text-muted">เวอร์ชัน: {site.version}</p>
+        <section className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 text-center">
+          <Net />
+          <div className="relative flex flex-col items-center gap-6">
+            <h1 className="bg-linear-to-r from-accent via-ink to-gold bg-clip-text pb-2 text-6xl font-bold text-transparent sm:text-8xl">{site.name}</h1>
+            <p className="text-muted">Minecraft MMO Open World พร้อมโหมด Survival</p>
+            <Typed />
+            <CopyIp ip={site.ip} />
+            <p className="text-sm text-muted">เวอร์ชัน: {site.version}</p>
+          </div>
         </section>
         <Section id="about" title="โลกของ Harperfun">
-          <p className="mx-auto max-w-2xl text-center leading-8 text-muted">
-            เซิร์ฟเวอร์แนว MMO ที่เน้นความลึกและความก้าวหน้าของตัวละคร ระบบเกมหลายระบบเชื่อมโยงกันในโลกเดียว
-          </p>
+          <div className="grid items-center gap-10 md:grid-cols-2">
+            <img src="/mcserver.jpg" alt="ภาพจากเซิร์ฟเวอร์ Harperfun" className="w-full rounded-3xl border border-accent/50 shadow-[0_24px_70px_rgb(139_92_246/.3)]" />
+            <div className="space-y-4 leading-8 text-muted">
+              <p>Harperfun เป็นเซิร์ฟเวอร์แนว MMO ที่เน้นความลึกของการเล่นและความก้าวหน้าของตัวละคร</p>
+              <p>ระบบเกมหลายระบบเชื่อมโยงกันในโลกเดียว พร้อมเศรษฐกิจหมุนเวียน ปลั๊กอิน และโมเดลที่ปรับแต่งเอง</p>
+              <p className="font-bold text-gold">แผนที่ MMO ขนาด 2000×2000 บล็อก</p>
+            </div>
+          </div>
         </Section>
-        <Section id="systems" title="ระบบในเกม">
+        <Section id="systems" title="ระบบในเกม" lead="แกนหลักของประสบการณ์ใน Harperfun">
           <div className="grid gap-6 sm:grid-cols-2">
             {systems.map(([name, text]) => (
               <article key={name} className="card">
                 <h3 className="mb-2 text-xl font-bold">{name}</h3>
-                <p className="text-muted">{text}</p>
+                <p className="leading-7 text-muted">{text}</p>
               </article>
             ))}
           </div>
         </Section>
-        <Section id="roadmap" title="Roadmap">
+        <Section id="join" title="วิธีเข้าเล่น">
+          <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map(([name, text], i) => (
+              <li key={name} className="card">
+                <span className="font-mono text-3xl font-bold text-accent">{i + 1}</span>
+                <h3 className="my-2 font-bold">{name}</h3>
+                <p className="text-sm leading-6 text-muted">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+        <Section id="roadmap" title="Roadmap" lead="สิ่งที่กำลังทำ และสิ่งที่วางแผนไว้">
           <div className="grid gap-6 sm:grid-cols-2">
             {roadmap.map((group) => (
               <div key={group.state} className="card">
@@ -47,13 +76,25 @@ export default function Home() {
             ))}
           </div>
         </Section>
-        <Section id="contact" title="มาเล่นด้วยกัน">
+        <Section id="faq" title="คำถามที่พบบ่อย">
+          <div className="mx-auto max-w-2xl space-y-4">
+            {faq.map(([q, a]) => (
+              <details key={q} className="card">
+                <summary className="cursor-pointer font-bold">{q}</summary>
+                <p className="mt-3 text-muted">{a}</p>
+              </details>
+            ))}
+          </div>
+        </Section>
+        <Section id="contact" title="มาเล่นด้วยกัน" lead="พูดคุยกับผู้เล่นและติดตามความคืบหน้าของเซิร์ฟเวอร์">
           <p className="text-center">
-            <a href={site.discord} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-gold px-9 py-3 font-bold text-black">เข้า Discord</a>
+            <a href={site.discord} target="_blank" rel="noopener noreferrer" className={`inline-block ${gold}`}>เข้า Discord</a>
           </p>
         </Section>
       </main>
-      <footer className="py-10 text-center text-sm text-muted">© {new Date().getFullYear()} {site.name} · ไม่ใช่บริการทางการของ Minecraft และไม่ได้เกี่ยวข้องกับ Mojang หรือ Microsoft</footer>
+      <footer className="border-t border-accent/40 px-4 py-10 text-center text-sm text-muted">
+        © {new Date().getFullYear()} {site.name}<br />ไม่ใช่บริการทางการของ Minecraft และไม่ได้เกี่ยวข้องกับ Mojang หรือ Microsoft
+      </footer>
     </>
   );
 }
