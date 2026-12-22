@@ -17,6 +17,9 @@ model User {
   role         Role     @default(PLAYER)
   createdAt    DateTime @default(now())
   minecraftName String?
+  minecraftUuid String?   @unique
+  linkCode      String?   @unique
+  linkExpires   DateTime?
   orders        Order[]
 }
 
@@ -33,6 +36,7 @@ model Product {
   description String
   price       Int
   active      Boolean @default(true)
+  command     String  @default("")
 }
 
 model Order {
@@ -53,6 +57,7 @@ model OrderItem {
   name    String
   price   Int
   qty     Int
+  command String @default("")
 }
 
 model Slip {

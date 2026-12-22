@@ -13,9 +13,11 @@ export async function addProduct(_: Result, f: FormData): Promise<Result> {
   await requireAdmin();
   const name = String(f.get("name") ?? "").trim(), description = String(f.get("description") ?? "").trim();
   const price = Number(f.get("price"));
+  const command = String(f.get("command") ?? "").trim().replace(/^\//, "");
+  if (!command.includes("{player}") || command.length > 200) return { error: "คำสั่งต้องมี {player} และยาวไม่เกิน 200 ตัว" };
   if (!name || name.length > 80 || description.length > 500 || !Number.isInteger(price) || price < 1 || price > 100000)
     return { error: "กรอกชื่อ และราคาเป็นจำนวนเต็ม 1-100000 บาท" };
-  await db.product.create({ data: { name, description, price } });
+  await db.product.create({ data: { name, description, price, command } });
   revalidatePath("/shop");
   revalidatePath("/dashboard/products");
   return { ok: "เพิ่มสินค้าแล้ว" };
@@ -41,7 +43,7 @@ export async function placeOrder(cart: Record<string, number>): Promise<Result> 
     return { error: "มีคำสั่งซื้อค้างชำระครบ 5 รายการแล้ว" };
   const products = await db.product.findMany({ where: { id: { in: entries.map(([id]) => id) }, active: true } });
   if (products.length !== entries.length) return { error: "มีสินค้าที่ปิดการขายแล้ว ลบออกจากตะกร้าก่อน" };
-  const items = products.map((p) => ({ name: p.name, price: p.price, qty: cart[p.id] }));
+  const items = products.map((p) => ({ name: p.name, price: p.price, qty: cart[p.id], command: p.command }));
   await db.order.create({
     data: { userId: user.id, total: items.reduce((s, i) => s + i.price * i.qty, 0), items: { create: items } },
   });

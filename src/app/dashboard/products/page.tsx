@@ -11,6 +11,7 @@ export default async function Products() {
     <>
       <ActionForm title="เพิ่มสินค้า" button="เพิ่มสินค้า" action={addProduct} fields={[
         { name: "name", label: "ชื่อสินค้า" }, { name: "description", label: "รายละเอียด" }, { name: "price", label: "ราคา (บาท)", type: "number" },
+        { name: "command", label: "คำสั่งส่งของ เช่น give {player} diamond 5" },
       ]} />
       {products.map((p) => (
         <form key={p.id} action={toggleProduct} className="card flex justify-between gap-4">

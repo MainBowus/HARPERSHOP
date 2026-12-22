@@ -23,7 +23,8 @@ export async function updateProfile(_: Result, f: FormData): Promise<Result> {
   const valid = /^[a-zA-Z0-9_]{3,16}$/;
   if (!valid.test(username) || (mc && !valid.test(mc))) return { error: "ชื่อต้องเป็น a-z, 0-9 หรือ _ ยาว 3-16 ตัว" };
   try {
-    await db.user.update({ where: { id: u.id }, data: { username, minecraftName: mc || null } });
+    await db.user.update({ where: { id: u.id }, data: { username } });
+    await db.user.updateMany({ where: { id: u.id, minecraftUuid: null }, data: { minecraftName: mc || null } });
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") return { error: "ชื่อผู้ใช้นี้ถูกใช้แล้ว" };
     throw e;
