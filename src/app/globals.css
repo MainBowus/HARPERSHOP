@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@theme {
+  --color-bg: #07070b; --color-surface: #0d0d14; --color-ink: #ececf4;
+  --color-muted: #a6a6b8; --color-accent: #8b5cf6; --color-gold: #f5c542;
+  --font-sans: "Space Grotesk", "Noto Sans Thai", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Thai", monospace;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; color-scheme: dark; }
+body { background: var(--color-bg); color: var(--color-ink); }
+.dots { background-image: radial-gradient(rgb(255 255 255 / .055) 1px, transparent 1px); background-size: 28px 28px; }
+.card { border: 1px solid rgb(255 255 255 / .08); border-radius: 18px; background: rgb(255 255 255 / .035); padding: 1.75rem; }
+.card:hover { border-color: rgb(139 92 246 / .5); box-shadow: 0 0 40px rgb(139 92 246 / .25); }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
