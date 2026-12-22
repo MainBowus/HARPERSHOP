@@ -21,6 +21,8 @@ model User {
   linkCode      String?   @unique
   linkExpires   DateTime?
   orders        Order[]
+  balance       Int       @default(0)
+  topups        Topup[]
 }
 
 model Post {
@@ -72,5 +74,24 @@ model AuditLog {
   adminId   String
   action    String
   target    String
+  createdAt DateTime @default(now())
+}
+
+model Topup {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  amount    Int
+  status    String   @default("REVIEW")
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
+model WalletEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  note      String
   createdAt DateTime @default(now())
 }
