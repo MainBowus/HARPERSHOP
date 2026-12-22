@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
-import Link from "next/link";
 import { CopyIp } from "@/components/CopyIp";
 import { Net, Typed } from "@/components/HeroFx";
+import { UserMenu } from "@/components/UserMenu";
 import { Section } from "@/components/Section";
 import { faq, steps } from "@/lib/content";
 import { site, systems, roadmap } from "@/lib/site";
@@ -17,10 +17,7 @@ export default function Home() {
         <nav className="hidden gap-6 text-sm md:flex">
           {nav.map(([id, label]) => <a key={id} href={id.startsWith("/") ? id : `#${id}`} className="hover:text-gold">{label}</a>)}
         </nav>
-        <div className="flex items-center gap-3 text-sm">
-          <Link href="/login" className="hover:text-gold">เข้าสู่ระบบ</Link>
-          <Link href="/register" className={gold}>สมัครสมาชิก</Link>
-        </div>
+        <UserMenu />
       </header>
       <main>
         <section className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 text-center">

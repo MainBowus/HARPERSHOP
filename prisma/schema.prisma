@@ -43,6 +43,7 @@ model Order {
   status    String      @default("PENDING")
   createdAt DateTime    @default(now())
   items     OrderItem[]
+  slip      Slip?
 }
 
 model OrderItem {
@@ -52,4 +53,19 @@ model OrderItem {
   name    String
   price   Int
   qty     Int
+}
+
+model Slip {
+  orderId String @id
+  order   Order  @relation(fields: [orderId], references: [id])
+  mime    String
+  data    Bytes
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String
+  target    String
+  createdAt DateTime @default(now())
 }
