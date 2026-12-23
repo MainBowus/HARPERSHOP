@@ -41,6 +41,8 @@ model Product {
   price       Int
   active      Boolean @default(true)
   command     String  @default("")
+  imageMime   String?
+  imageData   Bytes?
 }
 
 model Order {

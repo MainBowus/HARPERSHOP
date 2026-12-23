@@ -1,9 +1,10 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { placeOrder } from "@/lib/shop-actions";
 
-type P = { id: string; name: string; description: string; price: number };
+type P = { id: string; name: string; description: string; price: number; imageMime: string | null };
 
 export function Shop({ products, signedIn }: { products: P[]; signedIn: boolean }) {
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -70,6 +71,7 @@ export function Shop({ products, signedIn }: { products: P[]; signedIn: boolean 
         </div>}
         {products.map((p) => (
           <article key={p.id} className="card flex flex-col gap-3">
+            {p.imageMime && <img src={`/api/product/${p.id}/image`} alt={`รูปสินค้า ${p.name}`} className="aspect-[4/3] w-full rounded-xl border border-white/10 object-cover" />}
             <h2 className="text-xl font-bold">{p.name}</h2>
             <p className="grow leading-7 text-muted">{p.description}</p>
             <p className="text-2xl font-bold text-gold">{p.price.toLocaleString("th-TH")} <span className="text-sm font-normal">บาท</span></p>

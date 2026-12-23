@@ -4,12 +4,21 @@ import { Net, Typed } from "@/components/HeroFx";
 import { UserMenu } from "@/components/UserMenu";
 import { Section } from "@/components/Section";
 import { faq, steps } from "@/lib/content";
+import { db } from "@/lib/db";
 import { site, systems, roadmap } from "@/lib/site";
 
 const nav = [["about", "เกี่ยวกับ"], ["systems", "ระบบ"], ["join", "วิธีเข้าเล่น"], ["roadmap", "Roadmap"], ["faq", "คำถาม"], ["/news", "ข่าว"], ["/shop", "ร้านค้า"]];
 const gold = "rounded-full bg-gold px-5 py-2 font-bold text-black";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const featuredProducts = await db.product.findMany({
+    where: { active: true },
+    orderBy: { name: "asc" },
+    take: 3,
+    select: { id: true, name: true, description: true, price: true, imageMime: true },
+  });
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/5 bg-bg/80 px-6 py-4 backdrop-blur">
@@ -40,6 +49,26 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <Section id="featured" title="ของเด่นใน Harperfun" lead="ไอเทมและสิทธิพิเศษที่พร้อมให้คุณพกเข้าสู่การผจญภัย">
+          {featuredProducts.length > 0 ? <>
+            <div className="grid gap-5 md:grid-cols-3">
+              {featuredProducts.map((p) => (
+                <article key={p.id} className="card flex flex-col gap-3">
+                  {p.imageMime
+                    ? <img src={`/api/product/${p.id}/image`} alt={`รูปสินค้า ${p.name}`} className="aspect-[4/3] w-full rounded-xl border border-white/10 object-cover" />
+                    : <div className="grid aspect-[4/3] place-items-center rounded-xl border border-white/10 bg-linear-to-br from-accent/20 via-surface to-gold/10 font-mono text-sm text-muted">HARPERFUN · ITEM</div>}
+                  <h3 className="text-xl font-bold">{p.name}</h3>
+                  <p className="grow text-sm leading-6 text-muted">{p.description}</p>
+                  <p className="text-xl font-bold text-gold">{p.price.toLocaleString("th-TH")} <span className="text-sm font-normal">บาท</span></p>
+                </article>
+              ))}
+            </div>
+            <p className="mt-6 text-center"><a href="/shop" className="inline-flex rounded-full bg-gold px-6 py-3 font-bold text-black transition hover:brightness-110">เลือกดูสินค้าทั้งหมด</a></p>
+          </> : <div className="card flex flex-col items-center gap-3 py-10 text-center">
+            <p className="font-bold">กำลังเตรียมสินค้าสำหรับการผจญภัยครั้งถัดไป</p>
+            <a href="/shop" className="rounded-full border border-white/15 px-5 py-2 text-sm hover:border-accent hover:text-gold">ไปที่ร้านค้า</a>
+          </div>}
+        </Section>
         <Section id="about" title="โลกของ Harperfun">
           <div className="grid items-center gap-10 md:grid-cols-2">
             <img src="/mcserver.jpg" alt="ภาพจากเซิร์ฟเวอร์ Harperfun" className="w-full rounded-3xl border border-accent/50 shadow-[0_24px_70px_rgb(139_92_246/.3)]" />

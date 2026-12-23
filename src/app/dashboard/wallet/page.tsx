@@ -10,10 +10,11 @@ import Link from "next/link";
 export default async function Wallet() {
   const user = await getUser();
   if (!user) redirect("/login");
-  const [me, entries, topups] = await Promise.all([
+  const [me, entries, topups, pendingTopups] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: user.id }, select: { balance: true } }),
     db.walletEntry.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 30 }),
     db.topup.findMany({ where: { userId: user.id, status: { not: "PAID" } }, select: { id: true, amount: true, status: true }, orderBy: { createdAt: "desc" }, take: 10 }),
+    db.topup.count({ where: { userId: user.id, status: "REVIEW" } }),
   ]);
   return (
     <>
@@ -32,7 +33,7 @@ export default async function Wallet() {
           ขณะนี้เปิดรับเติมเงินผ่าน TrueMoney Wallet เท่านั้น ยังไม่เปิดรับโอนผ่านธนาคาร
         </p>}
       </section>
-      <TopupForm rate={await currentRate()} bankEnabled={!payment.includes("ยังไม่ระบุ")} walletEnabled={!trueWallet.includes("ยังไม่ระบุ")} />
+      <TopupForm rate={await currentRate()} bankEnabled={!payment.includes("ยังไม่ระบุ")} walletEnabled={!trueWallet.includes("ยังไม่ระบุ")} pendingTopups={pendingTopups} />
       {topups.length > 0 && <section className="card space-y-3">
         <h2 className="text-xl font-bold">รายการเติมเงินที่รอตรวจ/ไม่ผ่าน</h2>
         {topups.map((t) => <div key={t.id} className="flex flex-wrap justify-between gap-2 border-t border-white/10 pt-3">

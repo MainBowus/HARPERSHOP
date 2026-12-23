@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const [products, user] = await Promise.all([
-    db.product.findMany({ where: { active: true }, orderBy: { price: "asc" }, select: { id: true, name: true, description: true, price: true } }),
+    db.product.findMany({ where: { active: true }, orderBy: { price: "asc" }, select: { id: true, name: true, description: true, price: true, imageMime: true } }),
     getUser(),
   ]);
   const returnHref = user ? "/dashboard" : "/";

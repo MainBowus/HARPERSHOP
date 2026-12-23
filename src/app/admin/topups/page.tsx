@@ -6,7 +6,10 @@ import { reviewTopup } from "@/lib/wallet-actions";
 
 export default async function Topups() {
   if ((await getUser())?.role !== "ADMIN") redirect("/dashboard");
-  const list = await db.topup.findMany({ where: { status: "REVIEW" }, select: { id: true, amount: true, method: true, rate: true, createdAt: true, user: { select: { username: true, email: true } } }, orderBy: { createdAt: "asc" } });
+  const [list, history] = await Promise.all([
+    db.topup.findMany({ where: { status: "REVIEW" }, select: { id: true, amount: true, method: true, rate: true, createdAt: true, user: { select: { username: true, email: true } } }, orderBy: { createdAt: "asc" } }),
+    db.topup.findMany({ where: { status: { in: ["PAID", "REJECTED"] } }, select: { id: true, amount: true, method: true, rate: true, status: true, createdAt: true, user: { select: { username: true, email: true } } }, orderBy: { createdAt: "desc" }, take: 30 }),
+  ]);
   return (
     <>
       <header className="space-y-2">
@@ -29,6 +32,26 @@ export default async function Topups() {
           </div>
         </form>
       ))}
+      <section className="space-y-4">
+        <header>
+          <h2 className="text-2xl font-bold">ประวัติ 30 รายการล่าสุด</h2>
+          <p className="mt-1 text-sm text-muted">รายการที่อนุมัติหรือไม่ผ่าน พร้อมภาพสลิปและข้อมูลสำหรับตรวจสอบย้อนหลัง</p>
+        </header>
+        {history.length === 0 && <p className="card text-center text-muted">ยังไม่มีประวัติรายการที่ตรวจแล้ว</p>}
+        {history.map((t) => (
+          <article key={t.id} className="card space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p>{t.user.username} ({t.user.email})</p>
+                <p className="text-xl font-bold text-gold">{t.amount.toLocaleString("th-TH")} บาท · {t.method === "BANK" ? "ธนาคาร" : "TrueMoney Wallet"}</p>
+              </div>
+              <span className={t.status === "PAID" ? "text-green-300" : "text-red-300"}>{t.status === "PAID" ? "อนุมัติแล้ว" : "ไม่ผ่าน"}</span>
+            </div>
+            <p className="text-sm text-muted">เครดิต {Math.floor((t.amount * t.rate) / 100)} (x{t.rate / 100}) · {t.createdAt.toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })}</p>
+            <img src={`/api/topup/${t.id}`} alt={`สลิปเติมเงินของ ${t.user.username}`} className="max-h-96 rounded-xl border border-white/10 object-contain" />
+          </article>
+        ))}
+      </section>
     </>
   );
 }

@@ -27,15 +27,19 @@ export async function requestTopup(_: string, f: FormData): Promise<string> {
   const data = new Uint8Array(await file.arrayBuffer());
   const mime = data[0] === 0xff && data[1] === 0xd8 ? "image/jpeg" : data[0] === 0x89 && data[1] === 0x50 ? "image/png" : null;
   if (!mime) return "รองรับเฉพาะ JPG หรือ PNG";
-  if ((await db.topup.count({ where: { userId: user.id, status: "REVIEW" } })) >= 3) return "มีรายการรอตรวจครบ 3 รายการแล้ว";
   const rate = await currentRate();
   try {
-    await db.$transaction([
-      db.usedSlip.create({ data: { hash: slipHash(data), userId: user.id } }),
-        db.topup.create({ data: { userId: user.id, amount, mime, data, method, rate } }),
-    ]);
+    const accepted = await db.$transaction(async (tx) => {
+      if (await tx.topup.count({ where: { userId: user.id, status: "REVIEW" } }) >= 3) return false;
+      await tx.usedSlip.create({ data: { hash: slipHash(data), userId: user.id } });
+      await tx.topup.create({ data: { userId: user.id, amount, mime, data, method, rate } });
+      return true;
+    }, { isolationLevel: "Serializable" });
+    if (!accepted) return "มีรายการรอตรวจครบ 3 รายการแล้ว";
   } catch (e) {
-    if ((e as { code?: string }).code === "P2002") return "สลิปนี้ถูกใช้ไปแล้ว หากคิดว่าผิดพลาดให้ติดต่อแอดมิน";
+    const code = (e as { code?: string }).code;
+    if (code === "P2002") return "สลิปนี้ถูกใช้ไปแล้ว หากคิดว่าผิดพลาดให้ติดต่อแอดมิน";
+    if (code === "P2034") return "มีการส่งคำขอพร้อมกัน กรุณาลองอีกครั้ง";
     throw e;
   }
   revalidatePath("/dashboard/wallet");
