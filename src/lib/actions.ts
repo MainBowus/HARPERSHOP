@@ -60,14 +60,58 @@ export async function createPost(_: Result, f: FormData): Promise<Result> {
   await requireAdmin();
   const title = text(f, "title"), body = text(f, "body");
   if (!title || !body || title.length > 120 || body.length > 5000) return { error: "กรอกหัวข้อ (ไม่เกิน 120 ตัว) และเนื้อหา (ไม่เกิน 5000 ตัว)" };
-  await db.post.create({ data: { title, body } });
+  const image = await readPostImage(f.get("image"));
+  if ("error" in image) return image;
+  await db.post.create({ data: { title, body, ...image } });
+  revalidatePath("/");
   revalidatePath("/news");
+  revalidatePath("/admin/news");
   return { ok: "โพสต์ข่าวแล้ว" };
+}
+
+export async function updatePost(_: Result, f: FormData): Promise<Result> {
+  await requireAdmin();
+  const id = text(f, "id");
+  const title = text(f, "title"), body = text(f, "body");
+  if (!id || id.length > 32) return { error: "ไม่พบข่าวที่ต้องการแก้ไข" };
+  if (!title || !body || title.length > 120 || body.length > 5000) return { error: "กรอกหัวข้อ (ไม่เกิน 120 ตัว) และเนื้อหา (ไม่เกิน 5000 ตัว)" };
+
+  const image = await readPostImage(f.get("image"));
+  if ("error" in image) return image;
+  const removeImage = f.get("removeImage") === "on";
+  const data = image.imageData
+    ? image
+    : removeImage
+      ? { imageMime: null, imageData: null }
+      : {};
+  const updated = await db.post.updateMany({ where: { id }, data: { title, body, ...data } });
+  if (!updated.count) return { error: "ไม่พบข่าวที่ต้องการแก้ไข" };
+  revalidatePath("/");
+  revalidatePath("/news");
+  revalidatePath("/admin/news");
+  return { ok: "บันทึกการแก้ไขข่าวแล้ว" };
 }
 
 export async function deletePost(f: FormData) {
   await requireAdmin();
-  await db.post.deleteMany({ where: { id: text(f, "id") } });
+  const id = text(f, "id");
+  if (!id || id.length > 32) return;
+  await db.post.deleteMany({ where: { id } });
+  revalidatePath("/");
   revalidatePath("/news");
   revalidatePath("/admin/news");
+}
+
+async function readPostImage(value: FormDataEntryValue | null): Promise<
+  { imageMime?: string; imageData?: Uint8Array<ArrayBuffer>; error?: never } | { error: string }
+> {
+  if (value === null || (value instanceof File && value.size === 0)) return {};
+  if (!(value instanceof File) || value.size > 3_000_000) return { error: "เลือกรูป JPG, PNG หรือ WebP ขนาดไม่เกิน 3 MB" };
+  const imageData = new Uint8Array(await value.arrayBuffer());
+  let imageMime: string | null = null;
+  if (imageData[0] === 0xff && imageData[1] === 0xd8 && imageData[2] === 0xff) imageMime = "image/jpeg";
+  else if ([137, 80, 78, 71, 13, 10, 26, 10].every((byte, i) => imageData[i] === byte)) imageMime = "image/png";
+  else if (String.fromCharCode(...imageData.slice(0, 4)) === "RIFF" && String.fromCharCode(...imageData.slice(8, 12)) === "WEBP") imageMime = "image/webp";
+  if (!imageMime) return { error: "ไฟล์ที่เลือกไม่ใช่รูป JPG, PNG หรือ WebP ที่รองรับ" };
+  return { imageMime, imageData };
 }

@@ -34,6 +34,8 @@ model Post {
   title     String
   body      String
   createdAt DateTime @default(now())
+  imageMime String?
+  imageData Bytes?
 }
 
 model Product {

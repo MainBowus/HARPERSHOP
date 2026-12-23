@@ -1,0 +1,2 @@
+ALTER TABLE "Post" ADD COLUMN "imageMime" TEXT;
+ALTER TABLE "Post" ADD COLUMN "imageData" BYTEA;

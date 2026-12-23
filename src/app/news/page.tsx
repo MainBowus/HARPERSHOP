@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/session";
@@ -6,7 +7,11 @@ export const dynamic = "force-dynamic";
 
 export default async function News() {
   const [posts, user] = await Promise.all([
-    db.post.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
+    db.post.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: { id: true, title: true, body: true, createdAt: true, imageMime: true },
+    }),
     getUser(),
   ]);
   const returnHref = user ? "/dashboard" : "/";
@@ -35,17 +40,21 @@ export default async function News() {
           <a href="https://discord.gg/2478tbaFxA" target="_blank" rel="noopener noreferrer"
             className="inline-flex rounded-full bg-accent px-5 py-2.5 font-bold text-white transition hover:brightness-110">เข้าร่วม Discord</a>
         </section> : <section aria-label="รายการข่าวสาร" className="space-y-5">
-          {latest && <article className="relative overflow-hidden rounded-3xl border border-gold/20 bg-[linear-gradient(135deg,rgb(245_197_66/.08),rgb(255_255_255/.025)_55%)] p-6 sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-widest text-gold">ประกาศล่าสุด</p>
-            <time dateTime={latest.createdAt.toISOString()} className="mt-4 block text-sm text-muted">
-              {latest.createdAt.toLocaleDateString("th-TH", { dateStyle: "long", timeZone: "Asia/Bangkok" })}
-            </time>
-            <h2 className="mt-2 text-2xl font-bold sm:text-3xl">{latest.title}</h2>
-            <p className="mt-4 whitespace-pre-wrap leading-8 text-muted">{latest.body}</p>
+          {latest && <article className="relative overflow-hidden rounded-3xl border border-gold/20 bg-[linear-gradient(135deg,rgb(245_197_66/.08),rgb(255_255_255/.025)_55%)]">
+            {latest.imageMime && <img src={`/api/news/${latest.id}/image`} alt={`รูปประกอบข่าว ${latest.title}`} className="max-h-[28rem] w-full object-cover" />}
+            <div className="p-6 sm:p-8">
+              <p className="text-xs font-bold uppercase tracking-widest text-gold">ประกาศล่าสุด</p>
+              <time dateTime={latest.createdAt.toISOString()} className="mt-4 block text-sm text-muted">
+                {latest.createdAt.toLocaleDateString("th-TH", { dateStyle: "long", timeZone: "Asia/Bangkok" })}
+              </time>
+              <h2 className="mt-2 text-2xl font-bold sm:text-3xl">{latest.title}</h2>
+              <p className="mt-4 whitespace-pre-wrap leading-8 text-muted">{latest.body}</p>
+            </div>
           </article>}
           {posts.length > 1 && <div className="grid gap-4 md:grid-cols-2">
             {posts.slice(1).map((p) => (
               <article key={p.id} className="card space-y-3">
+                {p.imageMime && <img src={`/api/news/${p.id}/image`} alt={`รูปประกอบข่าว ${p.title}`} className="aspect-video w-full rounded-xl border border-white/10 object-cover" />}
                 <time dateTime={p.createdAt.toISOString()} className="inline-flex rounded-full bg-white/5 px-3 py-1 text-xs text-gold">
                   {p.createdAt.toLocaleDateString("th-TH", { dateStyle: "long", timeZone: "Asia/Bangkok" })}
                 </time>
