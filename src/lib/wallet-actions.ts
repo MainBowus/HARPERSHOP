@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { deliver } from "./delivery";
 import { currentRate } from "./promo";
+import { slipHash } from "./slip-hash";
 import { db } from "./db";
 import { getUser } from "./session";
 
@@ -20,7 +21,16 @@ export async function requestTopup(_: string, f: FormData): Promise<string> {
   const mime = data[0] === 0xff && data[1] === 0xd8 ? "image/jpeg" : data[0] === 0x89 && data[1] === 0x50 ? "image/png" : null;
   if (!mime) return "รองรับเฉพาะ JPG หรือ PNG";
   if ((await db.topup.count({ where: { userId: user.id, status: "REVIEW" } })) >= 3) return "มีรายการรอตรวจครบ 3 รายการแล้ว";
-  await db.topup.create({ data: { userId: user.id, amount, mime, data, method: f.get("method") === "TRUEWALLET" ? "TRUEWALLET" : "BANK", rate: await currentRate() } });
+  const rate = await currentRate();
+  try {
+    await db.$transaction([
+      db.usedSlip.create({ data: { hash: slipHash(data), userId: user.id } }),
+        db.topup.create({ data: { userId: user.id, amount, mime, data, method: f.get("method") === "TRUEWALLET" ? "TRUEWALLET" : "BANK", rate } }),
+    ]);
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return "สลิปนี้ถูกใช้ไปแล้ว หากคิดว่าผิดพลาดให้ติดต่อแอดมิน";
+    throw e;
+  }
   revalidatePath("/dashboard/wallet");
   return "ส่งคำขอเติมเงินแล้ว รอตรวจสอบ";
 }

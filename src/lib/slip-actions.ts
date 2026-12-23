@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { deliver } from "./delivery";
+import { slipHash } from "./slip-hash";
 import { db } from "./db";
 import { getUser } from "./session";
 
@@ -17,10 +18,16 @@ export async function uploadSlip(_: string, f: FormData): Promise<string> {
   if (!mime) return "รองรับเฉพาะ JPG หรือ PNG";
   const order = await db.order.findFirst({ where: { id, userId: user.id, status: { in: ["PENDING", "REJECTED"] } } });
   if (!order) return "คำสั่งซื้อนี้แนบสลิปไม่ได้";
-  await db.$transaction([
+  try {
+    await db.$transaction([
+    db.usedSlip.create({ data: { hash: slipHash(data), userId: user.id } }),
     db.slip.upsert({ where: { orderId: id }, create: { orderId: id, mime, data }, update: { mime, data } }),
     db.order.update({ where: { id }, data: { status: "REVIEW" } }),
-  ]);
+    ]);
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return "สลิปนี้ถูกใช้ไปแล้ว หากคิดว่าผิดพลาดให้ติดต่อแอดมิน";
+    throw e;
+  }
   revalidatePath("/dashboard/orders");
   return "ส่งสลิปแล้ว รอตรวจสอบ";
 }

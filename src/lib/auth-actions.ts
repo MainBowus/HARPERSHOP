@@ -1,5 +1,6 @@
 "use server";
 import bcrypt from "bcryptjs";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "./db";
@@ -16,16 +17,18 @@ const registerSchema = z.object({
 
 // จำกัดการลองรหัส (เก็บในหน่วยความจำ ใช้ได้กับเซิร์ฟเวอร์เดียว)
 const attempts = new Map<string, { count: number; until: number }>();
-function limited(k: string) {
+function limited(k: string, max = 5) {
   const now = Date.now();
   const a = attempts.get(k);
   if (!a || a.until < now) { attempts.set(k, { count: 1, until: now + 15 * 60_000 }); return false; }
-  return ++a.count > 5;
+  return ++a.count > max;
 }
 
 export async function register(_: State, form: FormData): Promise<State> {
   const p = registerSchema.safeParse(Object.fromEntries(form));
   if (!p.success) return { error: p.error.issues[0].message };
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
+  if (limited(`reg:${ip}`) || limited("reg:all", 30)) return { error: "มีการสมัครถี่เกินไป รอ 15 นาทีแล้วลองใหม่" };
   const { password, ...data } = p.data;
   let id: string;
   try {

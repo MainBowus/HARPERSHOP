@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "./db";
-import { getUser } from "./session";
+import { createSession, getUser } from "./session";
 
 export type Result = { ok?: string; error?: string };
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -39,7 +39,8 @@ export async function changePassword(_: Result, f: FormData): Promise<Result> {
   if (next.length < 8 || new TextEncoder().encode(next).length > 72) return { error: "รหัสใหม่ต้องยาว 8 ตัวขึ้นไปและไม่ยาวเกินไป" };
   const row = await db.user.findUniqueOrThrow({ where: { id: u.id } });
   if (!(await bcrypt.compare(current, row.passwordHash))) return { error: "รหัสผ่านปัจจุบันไม่ถูกต้อง" };
-  await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(next, 12) } });
+  await db.user.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(next, 12), sessionVersion: { increment: 1 } } });
+  await createSession(u.id);
   return { ok: "เปลี่ยนรหัสผ่านแล้ว" };
 }
 

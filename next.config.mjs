@@ -1,10 +1,1 @@
-const nextConfig = {
-  output: "standalone",
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "3mb",
-    },
-  },
-};
-
-export default nextConfig;
+export default { experimental: { serverActions: { bodySizeLimit: "3mb" } } };

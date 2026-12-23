@@ -22,6 +22,7 @@ model User {
   linkExpires   DateTime?
   orders        Order[]
   balance       Int       @default(0)
+  sessionVersion Int      @default(0)
   topups        Topup[]
 }
 
@@ -119,4 +120,10 @@ model DeliveryStep {
   updatedAt DateTime @updatedAt
 
   @@id([orderId, seq])
+}
+
+model UsedSlip {
+  hash      String   @id
+  userId    String
+  createdAt DateTime @default(now())
 }
