@@ -37,7 +37,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 md:p-8 lg:p-10">
         <div className="mb-6 flex items-center justify-between border-b border-white/[.06] pb-4">
           <p className="text-xs font-semibold uppercase tracking-[.18em] text-muted">Harperfun control panel</p>
-          <Link href="/" className="text-xs text-muted transition hover:text-gold">ดูหน้าเว็บไซต์ ↗</Link>
+          <Link href="/#home" className="text-xs text-muted transition hover:text-gold">ดูหน้าเว็บไซต์ ↗</Link>
         </div>
         <div className="space-y-4 sm:space-y-5">{children}</div>
       </main>

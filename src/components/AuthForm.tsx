@@ -23,7 +23,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </div>
         </div>
         <div className="space-y-6 p-8 sm:p-10">
-          <Link href="/" className="text-sm text-muted hover:text-gold">← กลับหน้าแรก</Link>
+          <Link href="/#home" className="text-sm text-muted hover:text-gold">← กลับหน้าแรก</Link>
           <div className="flex rounded-full border border-white/10 p-1">
             <Link href="/login" className={tab(!isReg)}>เข้าสู่ระบบ</Link>
             <Link href="/register" className={tab(isReg)}>สมัครสมาชิก</Link>

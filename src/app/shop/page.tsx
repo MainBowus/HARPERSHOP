@@ -17,7 +17,7 @@ export default async function Page() {
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
         <nav aria-label="เส้นทางนำทาง" className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <Link href={signedIn ? "/dashboard" : "/"} className="text-muted transition hover:text-gold">{signedIn ? "Player Portal" : "หน้าแรก"}</Link>
+            <Link href={signedIn ? "/dashboard" : "/#home"} className="text-muted transition hover:text-gold">{signedIn ? "Player Portal" : "หน้าแรก"}</Link>
             <span aria-hidden="true" className="text-white/25">/</span>
             <span className="font-semibold text-ink">ร้านค้า</span>
           </div>
@@ -31,7 +31,7 @@ export default async function Page() {
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/" className="rounded-full border border-white/10 px-4 py-2 text-sm text-muted transition hover:border-accent/50 hover:text-white">กลับหน้าแรก</Link>
+              <Link href="/#home" className="rounded-full border border-white/10 px-4 py-2 text-sm text-muted transition hover:border-accent/50 hover:text-white">กลับหน้าแรก</Link>
               <Link href="/login" className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold transition hover:border-accent/50 hover:text-white">เข้าสู่ระบบ</Link>
               <Link href="/register" className="rounded-full bg-gold px-4 py-2 text-sm font-bold text-black transition hover:brightness-110">สมัครสมาชิก</Link>
             </div>

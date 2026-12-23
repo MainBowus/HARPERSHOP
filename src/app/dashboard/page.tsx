@@ -140,7 +140,7 @@ export default async function Dashboard() {
           <section className="rounded-2xl border border-accent/20 bg-[radial-gradient(ellipse_at_100%_0%,rgb(139_92_246/.16),transparent_60%),rgb(255_255_255/.025)] p-5">
             <p className="text-sm font-bold">พร้อมกลับเข้าเกมหรือยัง?</p>
             <p className="mt-1 text-sm leading-6 text-muted">แวะดูประกาศหรือเข้าร่วมชุมชนเพื่อไม่พลาดข่าวจาก Harperfun</p>
-            <Link href="/" className="mt-4 inline-flex rounded-full border border-white/15 px-4 py-2 text-sm font-semibold transition hover:border-accent hover:text-gold">ไปหน้าเซิร์ฟเวอร์ →</Link>
+            <Link href="/#home" className="mt-4 inline-flex rounded-full border border-white/15 px-4 py-2 text-sm font-semibold transition hover:border-accent hover:text-gold">ไปหน้าเซิร์ฟเวอร์ →</Link>
           </section>
         </aside>
       </div>

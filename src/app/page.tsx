@@ -3,6 +3,7 @@ import { CopyIp } from "@/components/CopyIp";
 import { Net, Typed } from "@/components/HeroFx";
 import { UserMenu } from "@/components/UserMenu";
 import { Section } from "@/components/Section";
+import { HomeScrollToTop } from "@/components/HomeScrollToTop";
 import { faq, steps } from "@/lib/content";
 import { db } from "@/lib/db";
 import { site, systems, roadmap } from "@/lib/site";
@@ -28,8 +29,9 @@ export default async function Home() {
   ]);
   return (
     <>
+      <HomeScrollToTop />
       <header className="fixed inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/5 bg-bg/80 px-6 py-4 backdrop-blur">
-        <a href="#" className="font-mono text-lg font-bold">{site.name}<span className="text-gold">_</span></a>
+        <a href="#home" className="font-mono text-lg font-bold">{site.name}<span className="text-gold">_</span></a>
         <nav className="hidden gap-6 text-sm md:flex">
           {nav.map(([id, label]) => <a key={id} href={id.startsWith("/") ? id : `#${id}`} className="hover:text-gold">{label}</a>)}
         </nav>
@@ -41,7 +43,7 @@ export default async function Home() {
         </details>
         <UserMenu />
       </header>
-      <main>
+      <main id="home">
         <section className="relative flex min-h-svh items-center justify-center overflow-hidden px-4 text-center">
           <Net />
           <div className="relative flex flex-col items-center gap-6">
