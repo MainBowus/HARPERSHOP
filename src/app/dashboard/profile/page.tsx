@@ -114,7 +114,7 @@ export default async function Profile() {
         </div>
       </section>
 
-      <section aria-label="สรุปข้อมูลบัญชี" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="สรุปข้อมูลบัญชี" className={`grid gap-3 sm:grid-cols-2 ${row.role === "ADMIN" ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
         <div className="card">
           <p className="text-sm text-muted">เครดิตร้านค้าบนเว็บ</p>
           <p className="mt-2 text-2xl font-bold text-gold">{row.balance.toLocaleString("th-TH")} บาท</p>
@@ -125,11 +125,11 @@ export default async function Profile() {
           <p className="mt-2 text-2xl font-bold">{row._count.orders.toLocaleString("th-TH")}</p>
           <Link href="/dashboard/orders" className="mt-1 inline-block text-xs text-accent hover:text-gold">ดูคำสั่งซื้อ →</Link>
         </div>
-        <div className="card">
+        {row.role === "ADMIN" && <div className="card">
           <p className="text-sm text-muted">ส่งสินค้าแล้ว</p>
           <p className="mt-2 text-2xl font-bold text-green-300">{deliveredOrders._count._all.toLocaleString("th-TH")}</p>
           <p className="mt-1 text-xs text-muted">มูลค่ารวม { (deliveredOrders._sum.total ?? 0).toLocaleString("th-TH") } บาท</p>
-        </div>
+        </div>}
         <div className="card">
           <p className="text-sm text-muted">ข้อมูลยศในเกม</p>
           <p className="mt-2 text-lg font-bold">{connected ? "ยังไม่ได้รับข้อมูล" : "รอเชื่อมบัญชี"}</p>
