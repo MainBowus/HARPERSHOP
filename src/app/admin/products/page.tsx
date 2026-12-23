@@ -1,13 +1,17 @@
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
+import { ProductEditForm } from "@/components/ProductEditForm";
 import { ProductImageForm } from "@/components/ProductImageForm";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/session";
-import { addProduct, deleteProduct, toggleProduct } from "@/lib/shop-actions";
+import { addProduct, deleteProduct, toggleProduct, updateProduct } from "@/lib/shop-actions";
 
 export default async function Products() {
   if ((await getUser())?.role !== "ADMIN") redirect("/dashboard");
-  const products = await db.product.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, description: true, price: true, active: true, imageMime: true } });
+  const products = await db.product.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, description: true, price: true, active: true, command: true, imageMime: true },
+  });
   return (
     <>
       <header className="space-y-2">
@@ -31,6 +35,15 @@ export default async function Products() {
               <p className="mt-1 text-sm leading-6 text-muted">{p.description}</p>
               <p className={`mt-2 text-sm ${p.active ? "text-green-300" : "text-muted"}`}>{p.active ? "กำลังเปิดขาย" : "ปิดการขาย"}</p>
             </div>
+            <details className="rounded-xl border border-white/10 bg-black/10 p-4">
+              <summary className="cursor-pointer font-semibold text-ink">แก้ไขข้อมูลสินค้า</summary>
+              <div className="mt-4">
+                <ProductEditForm
+                  product={{ id: p.id, name: p.name, description: p.description, price: p.price, command: p.command }}
+                  action={updateProduct}
+                />
+              </div>
+            </details>
             <ProductImageForm id={p.id} hasImage={Boolean(p.imageMime)} />
             <div className="mt-auto flex flex-wrap gap-3">
               <form action={toggleProduct}>

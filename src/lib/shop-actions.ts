@@ -39,6 +39,29 @@ export async function addProduct(_: Result, f: FormData): Promise<Result> {
   return { ok: "เพิ่มสินค้าแล้ว" };
 }
 
+export async function updateProduct(_: Result, f: FormData): Promise<Result> {
+  await requireAdmin();
+  const id = String(f.get("id") ?? "");
+  const name = String(f.get("name") ?? "").trim();
+  const description = String(f.get("description") ?? "").trim();
+  const price = Number(f.get("price"));
+  const command = String(f.get("command") ?? "").trim().replace(/^\//, "");
+  if (!id || id.length > 32) return { error: "ไม่พบสินค้าที่ต้องการแก้ไข" };
+  if (!isAllowed(command) || command.length > 200) return { error: "ใช้ได้เฉพาะ give, eco give, lp parent add หรือ lp permission set ที่มี {player}" };
+  if (!name || name.length > 80 || description.length > 500 || !Number.isInteger(price) || price < 1 || price > 100000)
+    return { error: "กรอกชื่อ รายละเอียดไม่เกิน 500 ตัว และราคาเป็นจำนวนเต็ม 1-100000 บาท" };
+
+  const updated = await db.product.updateMany({
+    where: { id },
+    data: { name, description, price, command },
+  });
+  if (!updated.count) return { error: "ไม่พบสินค้าที่ต้องการแก้ไข" };
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath("/admin/products");
+  return { ok: "บันทึกข้อมูลสินค้าแล้ว" };
+}
+
 export async function updateProductImage(_: Result, f: FormData): Promise<Result> {
   await requireAdmin();
   const id = String(f.get("id") ?? "");
