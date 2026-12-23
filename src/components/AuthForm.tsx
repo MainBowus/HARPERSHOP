@@ -45,6 +45,12 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             <button disabled={pending} className="w-full rounded-full bg-gold py-3 text-base font-bold text-black disabled:opacity-50">
               {pending ? "กำลังดำเนินการ" : isReg ? "สมัครสมาชิก" : "เข้าสู่ระบบ"}
             </button>
+            {!isReg && (
+              <>
+                <div className="flex items-center gap-3"><span className="h-px flex-1 bg-white/10" /><span className="text-xs">หรือ</span><span className="h-px flex-1 bg-white/10" /></div>
+                <a href="/api/auth/discord" className="block w-full rounded-full border border-accent/50 py-3 text-center text-base font-bold text-ink hover:bg-accent/10">เข้าด้วย Discord</a>
+              </>
+            )}
           </form>
         </div>
       </div>

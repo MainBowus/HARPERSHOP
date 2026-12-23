@@ -9,6 +9,7 @@ import { trueWallet } from "./topup-config";
 import { slipHash } from "./slip-hash";
 import { db } from "./db";
 import { getUser } from "./session";
+import { sendDiscordWebhook } from "./discord";
 
 async function requireUser() {
   return (await getUser()) ?? redirect("/login");
@@ -42,6 +43,7 @@ export async function requestTopup(_: string, f: FormData): Promise<string> {
     if (code === "P2034") return "มีการส่งคำขอพร้อมกัน กรุณาลองอีกครั้ง";
     throw e;
   }
+  after(() => sendDiscordWebhook("มีคำขอเติมเงินใหม่", "มีสลิปเติมเงินรอตรวจสอบ", [{ name: "ช่องทาง", value: method, inline: true }, { name: "ยอดเงิน", value: `${amount} บาท`, inline: true }]));
   revalidatePath("/dashboard/wallet");
   return "ส่งคำขอเติมเงินแล้ว รอตรวจสอบ";
 }
@@ -51,10 +53,12 @@ export async function reviewTopup(f: FormData) {
   if (admin.role !== "ADMIN") redirect("/dashboard");
   const id = String(f.get("id")), approve = f.get("decision") === "approve";
   const status = approve ? "PAID" : "REJECTED";
+  let reviewed = false;
   await db.$transaction(async (tx) => {
     // เปลี่ยนสถานะได้ครั้งเดียว กดซ้ำจะไม่ได้เงินเพิ่ม
     const r = await tx.topup.updateMany({ where: { id, status: "REVIEW" }, data: { status } });
     if (!r.count) return;
+    reviewed = true;
     const t = await tx.topup.findUniqueOrThrow({ where: { id }, select: { userId: true, amount: true, rate: true } });
     const credit = Math.floor((t.amount * t.rate) / 100);
     if (approve) {
@@ -63,6 +67,7 @@ export async function reviewTopup(f: FormData) {
     }
     await tx.auditLog.create({ data: { adminId: admin.id, action: `TOPUP_${status}`, target: id } });
   });
+  if (reviewed) after(() => sendDiscordWebhook(status === "PAID" ? "อนุมัติเติมเงินแล้ว" : "รายการเติมเงินถูกปฏิเสธ", "สถานะคำขอเติมเงินเปลี่ยนแล้ว", [{ name: "รายการ", value: id, inline: true }, { name: "สถานะ", value: status, inline: true }]));
   revalidatePath("/admin", "layout");
 }
 

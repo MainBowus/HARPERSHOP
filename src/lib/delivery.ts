@@ -1,6 +1,7 @@
 import { isAllowed } from "./commands";
 import { db } from "./db";
 import { rcon, RconError } from "./rcon";
+import { sendDiscordWebhook } from "./discord";
 
 const REJECTED = /no (player|entity) was found|unknown (or incomplete )?command|incorrect argument|player not found|could not be found/i;
 const STALE = 5 * 60_000;
@@ -53,6 +54,7 @@ export async function deliver(orderId: string) {
     where: { id: orderId, status: "DELIVERING" },
     data: { status: result, ...(result === "DELIVERED" && { deliveredBy: "RCON", deliveredAt: new Date() }) },
   });
+  await sendDiscordWebhook("สถานะการส่งสินค้า", "ระบบ RCON อัปเดตคำสั่งซื้อแล้ว", [{ name: "คำสั่งซื้อ", value: orderId, inline: true }, { name: "สถานะ", value: result, inline: true }]);
 }
 
 export async function retryPending() {

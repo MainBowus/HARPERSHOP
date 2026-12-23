@@ -7,6 +7,7 @@ import { slipHash } from "./slip-hash";
 import { db } from "./db";
 import { getUser } from "./session";
 import { payment } from "./payment";
+import { sendDiscordWebhook } from "./discord";
 
 export async function uploadSlip(_: string, f: FormData): Promise<string> {
   const user = await getUser();
@@ -30,6 +31,7 @@ export async function uploadSlip(_: string, f: FormData): Promise<string> {
     if ((e as { code?: string }).code === "P2002") return "สลิปนี้ถูกใช้ไปแล้ว หากคิดว่าผิดพลาดให้ติดต่อแอดมิน";
     throw e;
   }
+  after(() => sendDiscordWebhook("มีสลิปใหม่รอตรวจ", "มีคำสั่งซื้อส่งสลิปเข้ามา", [{ name: "คำสั่งซื้อ", value: id, inline: true }]));
   revalidatePath("/dashboard/orders");
   return "ส่งสลิปแล้ว รอตรวจสอบ";
 }
@@ -38,10 +40,15 @@ export async function reviewSlip(f: FormData) {
   const admin = await getUser();
   if (admin?.role !== "ADMIN") redirect("/dashboard");
   const id = String(f.get("id")), status = f.get("decision") === "approve" ? "PAID" : "REJECTED";
+  let reviewed = false;
   await db.$transaction(async (tx) => {
     const r = await tx.order.updateMany({ where: { id, status: "REVIEW" }, data: { status } });
-    if (r.count) await tx.auditLog.create({ data: { adminId: admin.id, action: status, target: id } });
+    if (r.count) {
+      reviewed = true;
+      await tx.auditLog.create({ data: { adminId: admin.id, action: status, target: id } });
+    }
   });
+  if (reviewed) after(() => sendDiscordWebhook(status === "PAID" ? "สลิปได้รับการอนุมัติ" : "สลิปถูกปฏิเสธ", "สถานะคำสั่งซื้อเปลี่ยนแล้ว", [{ name: "คำสั่งซื้อ", value: id, inline: true }, { name: "สถานะ", value: status, inline: true }]));
   if (status === "PAID") after(() => deliver(id));
   revalidatePath("/admin/slips");
 }

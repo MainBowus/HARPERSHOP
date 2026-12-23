@@ -18,6 +18,8 @@ model User {
   createdAt    DateTime @default(now())
   minecraftName String?
   minecraftUuid String?   @unique
+  discordId     String?   @unique
+  discordUsername String?
   linkCode      String?   @unique
   linkExpires   DateTime?
   orders        Order[]

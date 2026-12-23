@@ -34,6 +34,8 @@ export default async function Profile() {
         balance: true,
         minecraftName: true,
         minecraftUuid: true,
+        discordId: true,
+        discordUsername: true,
         linkCode: true,
         linkExpires: true,
         _count: { select: { orders: true } },
@@ -201,6 +203,24 @@ export default async function Profile() {
               <p className="text-sm leading-6 text-muted">ต้องติดตั้งปลั๊กอินเชื่อมบัญชีบนเซิร์ฟเวอร์ก่อน จึงจะใช้รหัสนี้ได้</p>
             </>
           )}
+        </div>
+
+        <div className="card space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-accent">DISCORD LINK</p>
+              <h2 className="mt-1 text-xl font-bold">เชื่อมบัญชี Discord</h2>
+            </div>
+            {row.discordId && <span className="text-sm font-semibold text-green-300">เชื่อมแล้ว</span>}
+          </div>
+          {row.discordId ? (
+            <p className="text-sm leading-6 text-muted">Discord: <span className="font-semibold text-ink">{row.discordUsername ?? "บัญชีที่เชื่อมไว้"}</span></p>
+          ) : (
+            <p className="text-sm leading-6 text-muted">เชื่อม Discord เพื่อใช้บัญชีร่วมกับชุมชนและรองรับระบบสิทธิ์ในอนาคต</p>
+          )}
+          <a href="/api/auth/discord" className="inline-block rounded-full border border-accent/60 px-5 py-2.5 text-sm font-semibold hover:bg-accent/10">
+            {row.discordId ? "เชื่อม Discord ใหม่" : "เชื่อม Discord"}
+          </a>
         </div>
 
         <div className="card space-y-4">

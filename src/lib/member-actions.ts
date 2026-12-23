@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "./db";
 import { getUser } from "./session";
+import { syncDiscordRole } from "./discord";
 
 export async function adjustBalance(f: FormData) {
   const admin = await getUser();
@@ -26,7 +27,8 @@ export async function toggleRole(f: FormData) {
   if (id === admin.id) return; // กันถอดสิทธิ์ตัวเอง
   const u = await db.user.findUniqueOrThrow({ where: { id } });
   const role = u.role === "ADMIN" ? "PLAYER" : "ADMIN";
-  await db.user.update({ where: { id }, data: { role } });
+  const member = await db.user.update({ where: { id }, data: { role }, select: { discordId: true } });
+  if (member.discordId) await syncDiscordRole(member.discordId, role);
   await db.auditLog.create({ data: { adminId: admin.id, action: `ROLE_${role}`, target: id } });
   revalidatePath("/admin/members");
 }
