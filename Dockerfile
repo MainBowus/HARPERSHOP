@@ -23,6 +23,15 @@ RUN DATABASE_URL="postgresql://harperfun:buildplaceholder@localhost:5432/harperf
     AUTH_SECRET="build-placeholder-secret" \
     npm run build
 
+FROM base AS migrator
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json package-lock.json ./
+COPY prisma ./prisma
+COPY prisma.config.ts ./
+
+CMD ["npx", "prisma", "migrate", "deploy"]
+
 FROM base AS runner
 
 ENV NODE_ENV=production
