@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { deliver } from "./delivery";
 import { currentRate } from "./promo";
+import { payment } from "./payment";
+import { trueWallet } from "./topup-config";
 import { slipHash } from "./slip-hash";
 import { db } from "./db";
 import { getUser } from "./session";
@@ -14,6 +16,11 @@ async function requireUser() {
 
 export async function requestTopup(_: string, f: FormData): Promise<string> {
   const user = await requireUser();
+  const rawMethod = f.get("method");
+  if (rawMethod !== "BANK" && rawMethod !== "TRUEWALLET") return "เลือกช่องทางเติมเงินให้ถูกต้อง";
+  const method = rawMethod;
+  if (method === "BANK" && payment.includes("ยังไม่ระบุ")) return "ช่องทางธนาคารยังไม่พร้อมใช้งาน กรุณาติดต่อทีมงาน";
+  if (method === "TRUEWALLET" && trueWallet.includes("ยังไม่ระบุ")) return "ช่องทาง TrueMoney Wallet ยังไม่พร้อมใช้งาน กรุณาติดต่อทีมงาน";
   const amount = Number(f.get("amount")), file = f.get("slip");
   if (!Number.isInteger(amount) || amount < 1 || amount > 100000) return "ยอดเงินต้องเป็นจำนวนเต็ม 1-100000 บาท";
   if (!(file instanceof File) || !file.size || file.size > 2_000_000) return "เลือกรูปสลิปขนาดไม่เกิน 2 MB";
@@ -25,7 +32,7 @@ export async function requestTopup(_: string, f: FormData): Promise<string> {
   try {
     await db.$transaction([
       db.usedSlip.create({ data: { hash: slipHash(data), userId: user.id } }),
-        db.topup.create({ data: { userId: user.id, amount, mime, data, method: f.get("method") === "TRUEWALLET" ? "TRUEWALLET" : "BANK", rate } }),
+        db.topup.create({ data: { userId: user.id, amount, mime, data, method, rate } }),
     ]);
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") return "สลิปนี้ถูกใช้ไปแล้ว หากคิดว่าผิดพลาดให้ติดต่อแอดมิน";

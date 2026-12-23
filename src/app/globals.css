@@ -8,7 +8,12 @@
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; color-scheme: dark; }
 body { background: var(--color-bg); color: var(--color-ink); }
 .dots { background-image: radial-gradient(rgb(255 255 255 / .055) 1px, transparent 1px); background-size: 28px 28px; }
-.card { border: 1px solid rgb(255 255 255 / .08); border-radius: 18px; background: rgb(255 255 255 / .035); padding: 1.75rem; }
-.card:hover { border-color: rgb(139 92 246 / .5); box-shadow: 0 0 40px rgb(139 92 246 / .25); }
+.card { border: 1px solid rgb(255 255 255 / .09); border-radius: 18px; background: linear-gradient(145deg, rgb(255 255 255 / .045), rgb(255 255 255 / .02)); padding: 1.5rem; transition: border-color 180ms ease, background-color 180ms ease; }
+@media (hover: hover) {
+  .card:hover { border-color: rgb(139 92 246 / .3); }
+}
 :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

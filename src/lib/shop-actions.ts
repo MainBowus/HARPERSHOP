@@ -50,3 +50,19 @@ export async function placeOrder(cart: Record<string, number>): Promise<Result> 
   });
   return { ok: "สร้างคำสั่งซื้อแล้ว ดูได้ที่หน้าคำสั่งซื้อ" };
 }
+
+export async function cancelOrder(_: Result, f: FormData): Promise<Result> {
+  const user = await getUser();
+  if (!user) redirect("/login");
+  const id = String(f.get("id") ?? "");
+  if (!id || id.length > 32) return { error: "ไม่พบคำสั่งซื้อที่ต้องการยกเลิก" };
+
+  const cancelled = await db.order.updateMany({
+    where: { id, userId: user.id, status: { in: ["PENDING", "REJECTED"] } },
+    data: { status: "CANCELLED" },
+  });
+  if (!cancelled.count) return { error: "ยกเลิกไม่ได้ คำสั่งซื้ออาจชำระเงินแล้วหรือสถานะเปลี่ยนไป" };
+
+  revalidatePath("/dashboard/orders");
+  return { ok: "ยกเลิกคำสั่งซื้อแล้ว" };
+}

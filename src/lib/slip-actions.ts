@@ -6,10 +6,12 @@ import { deliver } from "./delivery";
 import { slipHash } from "./slip-hash";
 import { db } from "./db";
 import { getUser } from "./session";
+import { payment } from "./payment";
 
 export async function uploadSlip(_: string, f: FormData): Promise<string> {
   const user = await getUser();
   if (!user) redirect("/login");
+  if (payment.includes("ยังไม่ระบุ")) return "ช่องทางโอนยังไม่พร้อมใช้งาน กรุณาติดต่อทีมงานก่อนชำระเงิน";
   const file = f.get("slip"), id = String(f.get("id"));
   if (!(file instanceof File) || !file.size || file.size > 2_000_000) return "เลือกรูปสลิปขนาดไม่เกิน 2 MB";
   const data = new Uint8Array(await file.arrayBuffer());

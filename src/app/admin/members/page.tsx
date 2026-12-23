@@ -16,8 +16,16 @@ export default async function Members({ searchParams }: { searchParams: Promise<
   });
   return (
     <>
-      <h1 className="text-3xl font-bold">สมาชิก</h1>
-      <form className="flex gap-2"><input name="q" defaultValue={q} placeholder="ค้นหาชื่อหรืออีเมล" className={input} /><button className="rounded-full border border-accent px-5">ค้นหา</button></form>
+      <header className="space-y-2">
+        <h1 className="text-3xl font-bold">สมาชิก</h1>
+        <p className="text-sm text-muted">ค้นหาสมาชิกด้วยชื่อหรืออีเมล แสดงสูงสุด 50 รายการล่าสุด</p>
+      </header>
+      <form className="flex flex-col gap-2 sm:flex-row">
+        <label className="sr-only" htmlFor="member-search">ค้นหาชื่อหรืออีเมล</label>
+        <input id="member-search" name="q" defaultValue={q} placeholder="ค้นหาชื่อหรืออีเมล" className={`${input} min-w-0 flex-1`} />
+        <button className="rounded-full border border-accent/60 px-5 py-2 hover:bg-accent/10">ค้นหา</button>
+      </form>
+      {users.length === 0 && <p className="card text-center text-muted">{q ? "ไม่พบสมาชิกที่ตรงกับคำค้นหา" : "ยังไม่มีสมาชิก"}</p>}
       {users.map((u) => (
         <div key={u.id} className="card space-y-3">
           <p><b>{u.username}</b> · {u.role} · <span className="text-gold">{u.balance.toLocaleString()} บาท</span></p>

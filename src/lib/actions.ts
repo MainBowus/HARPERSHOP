@@ -23,13 +23,25 @@ export async function updateProfile(_: Result, f: FormData): Promise<Result> {
   const valid = /^[a-zA-Z0-9_]{3,16}$/;
   if (!valid.test(username) || (mc && !valid.test(mc))) return { error: "ชื่อต้องเป็น a-z, 0-9 หรือ _ ยาว 3-16 ตัว" };
   try {
-    await db.user.update({ where: { id: u.id }, data: { username } });
-    await db.user.updateMany({ where: { id: u.id, minecraftUuid: null }, data: { minecraftName: mc || null } });
+    const result = await db.$transaction(async (tx) => {
+      const current = await tx.user.findUniqueOrThrow({
+        where: { id: u.id },
+        select: { minecraftUuid: true, minecraftName: true },
+      });
+      if (current.minecraftUuid && mc !== current.minecraftName) return { locked: true };
+
+      await tx.user.update({ where: { id: u.id }, data: { username } });
+      if (!current.minecraftUuid)
+        await tx.user.updateMany({ where: { id: u.id, minecraftUuid: null }, data: { minecraftName: mc || null } });
+      return { locked: false };
+    });
+    if (result.locked) return { error: "ชื่อ Minecraft ที่เชื่อมบัญชีแล้วไม่สามารถเปลี่ยนจากหน้าเว็บได้" };
   } catch (e) {
     if ((e as { code?: string }).code === "P2002") return { error: "ชื่อผู้ใช้นี้ถูกใช้แล้ว" };
     throw e;
   }
   revalidatePath("/dashboard", "layout");
+  revalidatePath("/dashboard/profile");
   return { ok: "บันทึกโปรไฟล์แล้ว" };
 }
 

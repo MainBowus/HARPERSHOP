@@ -17,6 +17,12 @@ export default function Home() {
         <nav className="hidden gap-6 text-sm md:flex">
           {nav.map(([id, label]) => <a key={id} href={id.startsWith("/") ? id : `#${id}`} className="hover:text-gold">{label}</a>)}
         </nav>
+        <details className="relative md:hidden">
+          <summary className="cursor-pointer list-none rounded-full border border-white/15 px-4 py-2 text-sm">เมนู <span aria-hidden="true">⌄</span></summary>
+          <nav aria-label="เมนูหลัก" className="absolute right-0 top-12 z-20 grid w-48 gap-1 rounded-2xl border border-white/10 bg-surface p-2 text-left shadow-2xl">
+            {nav.map(([id, label]) => <a key={id} href={id.startsWith("/") ? id : `#${id}`} className="rounded-lg px-3 py-2 hover:bg-white/5 hover:text-gold">{label}</a>)}
+          </nav>
+        </details>
         <UserMenu />
       </header>
       <main>
@@ -28,6 +34,10 @@ export default function Home() {
             <Typed />
             <CopyIp ip={site.ip} />
             <p className="text-sm text-muted">เวอร์ชัน: {site.version}</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <a href="#join" className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-bold transition hover:border-accent hover:text-gold">วิธีเข้าเล่น</a>
+              <a href="/shop" className="rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110">ดูร้านค้า</a>
+            </div>
           </div>
         </section>
         <Section id="about" title="โลกของ Harperfun">
