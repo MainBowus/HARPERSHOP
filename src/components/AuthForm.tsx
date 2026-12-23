@@ -40,6 +40,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               <input className={input} name="password" type={show ? "text" : "password"} autoComplete={isReg ? "new-password" : "current-password"} required minLength={isReg ? 8 : 1} maxLength={72} />
             </label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />แสดงรหัสผ่าน</label>
+            {!isReg && <Link href="/forgot-password" className="inline-block text-gold hover:underline">ลืมรหัสผ่าน?</Link>}
             {state.error && <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-red-400">{state.error}</p>}
             <button disabled={pending} className="w-full rounded-full bg-gold py-3 text-base font-bold text-black disabled:opacity-50">
               {pending ? "กำลังดำเนินการ" : isReg ? "สมัครสมาชิก" : "เข้าสู่ระบบ"}

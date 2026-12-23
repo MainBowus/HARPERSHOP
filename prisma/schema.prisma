@@ -24,6 +24,7 @@ model User {
   balance       Int       @default(0)
   sessionVersion Int      @default(0)
   topups        Topup[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 model Post {
@@ -126,4 +127,15 @@ model UsedSlip {
   hash      String   @id
   userId    String
   createdAt DateTime @default(now())
+}
+
+model PasswordResetToken {
+  tokenHash String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
