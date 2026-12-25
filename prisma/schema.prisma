@@ -29,6 +29,8 @@ model User {
   topups        Topup[]
   passwordResetTokens PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
+
+  @@index([emailVerified, createdAt])
 }
 
 model Post {

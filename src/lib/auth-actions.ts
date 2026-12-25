@@ -43,7 +43,7 @@ async function sendVerificationEmail(emailAddress: string, token: string) {
       from,
       to: [emailAddress],
       subject: "ยืนยันอีเมล Harperfun",
-      text: `ยืนยันอีเมลของคุณโดยเปิดลิงก์นี้ (ลิงก์หมดอายุใน 30 นาที): ${link}\n\nหากคุณไม่ได้สมัครสมาชิก สามารถเพิกเฉยต่ออีเมลนี้ได้`,
+      text: `ยืนยันอีเมลของคุณโดยเปิดลิงก์นี้ (ลิงก์หมดอายุใน 30 นาที): ${link}\n\nหากไม่ยืนยันภายใน 24 ชั่วโมง ระบบจะลบบัญชีนี้อัตโนมัติ\nหากคุณไม่ได้สมัครสมาชิก สามารถเพิกเฉยต่ออีเมลนี้ได้`,
     }),
     signal: AbortSignal.timeout(10_000),
   });
@@ -81,7 +81,7 @@ export async function register(_: State, form: FormData): Promise<State> {
     await db.emailVerificationToken.deleteMany({ where: { tokenHash } });
     return { error: "สร้างบัญชีแล้ว แต่ส่งอีเมลไม่สำเร็จ กรุณากดส่งลิงก์ยืนยันอีกครั้ง", canResend: true };
   }
-  return { ok: "สมัครสำเร็จ กรุณากดยืนยันอีเมลจากลิงก์ที่ส่งไปก่อนเข้าสู่ระบบ", canResend: true };
+  return { ok: "สมัครสำเร็จ กรุณายืนยันอีเมลภายใน 24 ชั่วโมงเพื่อเปิดใช้งานบัญชี", canResend: true };
 }
 
 export async function resendVerification(_: State, form: FormData): Promise<State> {

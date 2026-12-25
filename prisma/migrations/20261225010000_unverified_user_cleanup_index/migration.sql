@@ -1,0 +1,1 @@
+CREATE INDEX "User_emailVerified_createdAt_idx" ON "User"("emailVerified", "createdAt");
