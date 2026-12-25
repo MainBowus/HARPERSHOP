@@ -8,6 +8,7 @@ import { db } from "./db";
 import { createSession, destroySession } from "./session";
 
 export type State = { error?: string; ok?: string; canResend?: boolean };
+const emailVerificationEnabled = process.env.EMAIL_VERIFICATION_ENABLED === "true";
 
 const email = z.string().trim().toLowerCase().pipe(z.email("อีเมลไม่ถูกต้อง"));
 const registerSchema = z.object({
@@ -56,16 +57,19 @@ export async function register(_: State, form: FormData): Promise<State> {
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
   if (limited(`reg:${ip}`) || limited("reg:all", 30)) return { error: "มีการสมัครถี่เกินไป รอ 15 นาทีแล้วลองใหม่" };
   const { password, ...data } = p.data;
-  const token = randomBytes(32).toString("hex");
-  const tokenHash = hashToken(token);
+  const token = emailVerificationEnabled ? randomBytes(32).toString("hex") : null;
   let user: { id: string; email: string };
   try {
     user = await db.user.create({
       data: {
         ...data,
         passwordHash: await bcrypt.hash(password, 12),
-        emailVerified: false,
-        emailVerificationTokens: { create: { tokenHash, expiresAt: new Date(Date.now() + 30 * 60_000) } },
+        emailVerified: !emailVerificationEnabled,
+        ...(token ? {
+          emailVerificationTokens: {
+            create: { tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 30 * 60_000) },
+          },
+        } : {}),
       },
       select: { id: true, email: true },
     });
@@ -74,6 +78,12 @@ export async function register(_: State, form: FormData): Promise<State> {
     console.error(e);
     return { error: "สมัครไม่สำเร็จ ลองใหม่อีกครั้ง" };
   }
+  if (!emailVerificationEnabled) {
+    await createSession(user.id);
+    redirect("/dashboard");
+  }
+  if (!token) return { error: "เริ่มยืนยันอีเมลไม่สำเร็จ กรุณาลองใหม่" };
+  const tokenHash = hashToken(token);
   try {
     await sendVerificationEmail(user.email, token);
   } catch (error) {
@@ -85,6 +95,7 @@ export async function register(_: State, form: FormData): Promise<State> {
 }
 
 export async function resendVerification(_: State, form: FormData): Promise<State> {
+  if (!emailVerificationEnabled) return { error: "ระบบยืนยันอีเมลปิดอยู่" };
   const parsed = z.object({ email }).safeParse({ email: form.get("email") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
@@ -138,7 +149,8 @@ export async function login(_: State, form: FormData): Promise<State> {
   const user = await db.user.findUnique({ where: { email: p.data.email } });
   if (!user || !(await bcrypt.compare(p.data.password, user.passwordHash)))
     return { error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
-  if (!user.emailVerified) return { error: "กรุณายืนยันอีเมลจากลิงก์ที่ส่งไปก่อนเข้าสู่ระบบ" };
+  if (emailVerificationEnabled && !user.emailVerified)
+    return { error: "กรุณายืนยันอีเมลจากลิงก์ที่ส่งไปก่อนเข้าสู่ระบบ" };
   attempts.delete(p.data.email);
   await createSession(user.id);
   redirect("/dashboard");

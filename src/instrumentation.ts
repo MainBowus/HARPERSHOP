@@ -1,7 +1,6 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { retryPending } = await import("./lib/delivery");
-  const { cleanupExpiredUnverifiedAccounts } = await import("./lib/unverified-account-cleanup");
   let busy = false;
   setInterval(async () => {
     if (busy) return;
@@ -9,6 +8,8 @@ export async function register() {
     try { await retryPending(); } catch (e) { console.error("delivery retry:", e); } finally { busy = false; }
   }, 60_000);
 
+  if (process.env.EMAIL_VERIFICATION_ENABLED !== "true") return;
+  const { cleanupExpiredUnverifiedAccounts } = await import("./lib/unverified-account-cleanup");
   let cleanupBusy = false;
   const cleanup = async () => {
     if (cleanupBusy) return;
