@@ -4,6 +4,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Harperfun | Minecraft MMO Server",
   description: "Minecraft MMO Open World พร้อมโหมด Survival",
+  icons: {
+    icon: "/mcserver.jpg",
+    apple: "/mcserver.jpg",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

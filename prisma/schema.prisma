@@ -12,6 +12,7 @@ enum Role {
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
+  emailVerified Boolean  @default(true)
   username     String   @unique
   passwordHash String
   role         Role     @default(PLAYER)
@@ -27,6 +28,7 @@ model User {
   sessionVersion Int      @default(0)
   topups        Topup[]
   passwordResetTokens PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
 }
 
 model Post {
@@ -141,6 +143,16 @@ model PasswordResetToken {
   user      User     @relation(fields: [userId], references: [id])
   expiresAt DateTime
   usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model EmailVerificationToken {
+  tokenHash String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
   createdAt DateTime @default(now())
 
   @@index([userId])

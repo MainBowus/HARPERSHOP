@@ -85,7 +85,7 @@ export async function GET(req: Request) {
     if (byEmail) {
       await db.user.update({
         where: { id: byEmail.id },
-        data: { discordId: identity.id, discordUsername: identity.username },
+        data: { discordId: identity.id, discordUsername: identity.username, emailVerified: true },
       });
       await createSession(byEmail.id);
       await syncDiscordRole(identity.id, byEmail.role);
